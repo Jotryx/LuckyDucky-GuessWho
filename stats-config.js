@@ -1,3 +1,3 @@
-// Address of your stats Worker (see worker/README.md).
+// Address of the stats server (see server/README.md).
 // Leave it empty and the site won't collect or show any stats.
-window.STATS_URL = "https://guesswho-stats.jotryx-games.workers.dev";
+window.STATS_URL = "https://luckyducky-api.arch-box.net";
