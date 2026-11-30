@@ -40,9 +40,10 @@ if "--seed" in sys.argv:
     seed()
 zip_path = HERE / "server.zip"
 with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
-    for f in ("index.js", "package.json", "seed.json"):
-        if (HERE / f).exists():
-            z.write(HERE / f, f)
+    for f in ("index.js", "package.json"):
+        z.write(HERE / f, f)
+    if "--seed" in sys.argv:   # only when asked: a seed in a normal update is never needed
+        z.write(HERE / "seed.json", "seed.json")
     for f in ("gender.js", "gender.css", "genders.txt"):
         z.write(PRIVATE / f, f"private/{f}")
 print(f"wrote {zip_path} ({', '.join(z.namelist())})")
