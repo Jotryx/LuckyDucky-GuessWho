@@ -1,5 +1,5 @@
-// Sends anonymous game events to the stats Worker in batches, about once a minute (and when the
-// tab is hidden or closed), so the free plan's daily limits go a long way.
+// Sends anonymous game events to the stats server in batches, every 15 seconds (and when the
+// tab is hidden or closed), so the stats page is close to live.
 // Nothing personal is sent: a player pass handed out by the Worker (random, hashed again on the
 // server), what happened ("rule_out") and, for some events, which cookie/background it was about.
 (() => {
@@ -85,7 +85,7 @@
     if (queue.length < 1000) queue.push({ t, ...(c ? { c } : {}), ...(extra || {}) });
     if (queue.length >= 100) flush();
   };
-  setInterval(flush, 60000);
+  setInterval(flush, 15000);
   addEventListener("visibilitychange", () => { closing = document.visibilityState === "hidden"; if (closing) flush(); });
   addEventListener("pagehide", () => { closing = true; flush(); });
 

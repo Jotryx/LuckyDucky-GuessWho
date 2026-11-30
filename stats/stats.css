@@ -261,3 +261,18 @@ body.statsBody {
   .statsHead { justify-content: center; text-align: center; margin-bottom: 0.8rem; }
   .backLink { margin: 0 auto; }
 }
+
+/* live refresh: no pop-in again, but a number that changed gives a little bump */
+.tile.again {
+  animation: none;
+}
+
+.tile.bumped .num {
+  animation: liveBump 0.7s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes liveBump {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}

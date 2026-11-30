@@ -17,26 +17,31 @@
   };
 
   // numbers count up when they appear
-  function countUp(el, to, format = (n) => nf.format(Math.round(n))) {
+  function countUp(el, to, format = (n) => nf.format(Math.round(n)), from = 0) {
     if (typeof to !== "number") { el.textContent = to; return; }
+    if (from === to) { el.textContent = format(to); return; }
     const start = performance.now(), dur = 900;
     el.textContent = format(to);   // the final value, in case animation frames never run
     const step = (now) => {
       const p = Math.min(1, (now - start) / dur);
-      el.textContent = format(to * (1 - Math.pow(1 - p, 3)));
+      el.textContent = format(from + (to - from) * (1 - Math.pow(1 - p, 3)));
       if (p < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
     setTimeout(() => (el.textContent = format(to)), dur + 100);   // always end on the real number
   }
 
+  // on a live refresh, tiles count on from their last number and flash when it changed
+  const last = new Map();
   function tile(value, what, i, tone = "") {
     const d = document.createElement("div");
-    d.className = `tile ${tone}`;
+    const before = last.get(what);
+    d.className = `tile ${tone}` + (before === undefined ? "" : " again") + (before !== undefined && before !== value ? " bumped" : "");
     d.style.setProperty("--i", i);
     d.innerHTML = `<span class="num"></span><span class="what"></span>`;
     d.querySelector(".what").textContent = what;
-    countUp(d.querySelector(".num"), value);
+    countUp(d.querySelector(".num"), value, undefined, before ?? 0);
+    last.set(what, value);
     return d;
   }
 
@@ -81,6 +86,7 @@
     const right = t.guess_right || 0, wrong = t.guess_wrong || 0;
 
     const tiles = $("tiles");
+    tiles.replaceChildren(); $("facts").replaceChildren(); $("lists").replaceChildren();
     [
       [t.visits || 0, "visits"],
       [p.total || 0, "different players", "mint"],
@@ -133,8 +139,12 @@
     $("statsMsg").textContent = "Stats aren't switched on yet. Fill in stats-config.js after setting up the Worker (see worker/README.md).";
     return;
   }
-  fetch(url + "/stats")
+  let shown = false;
+  const load = () => fetch(url + "/stats")
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(render)
-    .catch(() => { $("statsMsg").textContent = "Couldn't reach the stats right now. Try again in a bit!"; });
+    .then((s) => { render(s); shown = true; })
+    .catch(() => { if (!shown) $("statsMsg").textContent = "Couldn't reach the stats right now. Try again in a bit!"; });
+  load();
+  // live: refresh every 15 seconds while the page is open and visible
+  setInterval(() => { if (document.visibilityState === "visible") load(); }, 15000);
 })();

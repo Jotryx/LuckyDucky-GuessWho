@@ -269,8 +269,8 @@ async function handleEvents(req, res) {
 
 let statsCache = null, statsAt = 0;
 function handleStats(res) {
-  const headers = { "Cache-Control": "public, max-age=60" };
-  if (statsCache && Date.now() - statsAt < 60e3) return json(res, statsCache, headers);
+  const headers = { "Cache-Control": "public, max-age=5" };   // close to live: kept for 5 seconds
+  if (statsCache && Date.now() - statsAt < 5e3) return json(res, statsCache, headers);
   const totals = {}, lists = {};
   for (let [key, v] of Object.entries(data.tallies)) {
     if (key.startsWith("min:")) { totals[key.slice(4)] = v; continue; }
