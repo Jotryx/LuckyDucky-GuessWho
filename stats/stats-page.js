@@ -155,8 +155,34 @@
       const box = document.createElement("div");
       box.hidden = true;
       $("lists").after(box);
-      window.GenderStats?.mount(box, { url, token, cookiePic });
+      window.GenderStats?.mount(box, { url, token, cookiePic, onReady: () => addTabs(box) });
     } catch {}
+  }
+
+  // with a second game's stats, a tab bar (fixed at the bottom of the screen) switches between them
+  function addTabs(extra) {
+    const body = $("statsBody");
+    const main = [...body.children].filter((el) => el !== extra && !el.matches(".privacy, .updated"));
+    const tabs = [{ name: "Guess Who", show: (on) => main.forEach((el) => el.classList.toggle("tabOff", !on)) },
+                  { name: extra.dataset.tab || "More", show: (on) => extra.classList.toggle("tabOff", !on) }];
+    const bar = document.createElement("div");
+    bar.className = "statsTabs";
+    bar.setAttribute("role", "tablist");
+    let saved = 0;
+    try { saved = +localStorage.getItem("crk-stats-tab") || 0; } catch {}
+    const pick = (i, scroll) => {
+      tabs.forEach((t, j) => { t.show(i === j); bar.children[j].setAttribute("aria-selected", i === j); });
+      try { localStorage.setItem("crk-stats-tab", i); } catch {}
+      if (scroll && body.getBoundingClientRect().top < 0) body.scrollIntoView({ behavior: "smooth" });
+    };
+    tabs.forEach((t, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.setAttribute("role", "tab"); b.textContent = t.name;
+      b.onclick = () => pick(i, true);
+      bar.append(b);
+    });
+    body.prepend(bar);
+    pick(saved < tabs.length ? saved : 0, false);
   }
 
   let shown = false;

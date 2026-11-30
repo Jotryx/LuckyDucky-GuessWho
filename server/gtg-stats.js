@@ -77,6 +77,8 @@ export function addEvents(gtg, events, genders) {
           inc("allDone");
           if (pct != null) { inc("allPctTotal", pct); best("pct", pct); if (pct === 100) inc("perfect"); }
           if (ms && ms > 10e3 && (gtg.rec.run == null || ms < gtg.rec.run)) gtg.rec.run = ms;
+          // the quickest anyone got every single cookie right
+          if (pct === 100 && ms && ms > 10e3 && (gtg.rec.perfectRun == null || ms < gtg.rec.perfectRun)) gtg.rec.perfectRun = ms;
         } else inc("allQuit");
       }
       counted = true;
@@ -124,8 +126,17 @@ export function summary(gtg, genders) {
     right: pct(n[`pickRight:${p}`] || 0, n[`pick:${p}`] || 0),  // when pressed, how often it was right
   }));
 
+  // per pronoun: of the cookies with that pronoun, the one people get right most and least often
+  const byPronoun = PICKS.map((p) => {
+    const rows = accuracy.filter((r) => accepted(genders[r.name] || "").includes(p));
+    const best = rows.slice().sort((a, b) => b.value - a.value || b.n - a.n)[0] || null;
+    const worst = rows.slice().sort((a, b) => a.value - b.value || b.n - a.n)[0] || null;
+    return { id: p, label: LABEL[p], best, worst: worst && best && worst.name === best.name ? null : worst };
+  });
+
   return {
     updated: new Date().toISOString(),
+    byPronoun,
     totals: {
       games: (n["games:streak"] || 0) + (n["games:hardcore"] || 0) + (n["games:all"] || 0),
       streak: n["games:streak"] || 0, hardcore: n["games:hardcore"] || 0, all: n["games:all"] || 0,
@@ -137,11 +148,11 @@ export function summary(gtg, genders) {
       allDone: n.allDone || 0, allQuit: n.allQuit || 0, perfect: n.perfect || 0,
       allAvgPct: n.allDone ? Math.round(n.allPctTotal / n.allDone) : null,
       cookies: Object.keys(genders).length,
-      neverSeen: Object.keys(genders).filter((name) => !gtg.c[name]).length,
     },
     records: {
       streakScore: gtg.rec["score:streak"] ?? null, hardcoreScore: gtg.rec["score:hardcore"] ?? null,
       longestStreak: gtg.rec.streak ?? null, bestPct: gtg.rec.pct ?? null, fastestRun: gtg.rec.run ?? null,
+      perfectRun: gtg.rec.perfectRun ?? null,
       fastest: gtg.rec.fastest || null,
     },
     pronouns,

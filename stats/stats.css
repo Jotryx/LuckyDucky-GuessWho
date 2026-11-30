@@ -276,3 +276,52 @@ body.statsBody {
   35% { transform: scale(1.18); }
   100% { transform: scale(1); }
 }
+
+/* tabs between games' stats (only when there's more than one): fixed at the bottom of the screen */
+.statsTabs {
+  position: fixed;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  translate: -50% 0;
+  z-index: 50;
+  display: flex;
+  gap: 0.3rem;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  margin: 0;
+  padding: 0.3rem;
+  border: 3px solid var(--tan-edge);
+  border-radius: 999px;
+  background: var(--tan-lite);
+  box-shadow: 0 4px 0 var(--tan-edge), 0 10px 18px rgba(20, 10, 60, 0.3);
+}
+
+.statsTabs button {
+  padding: 0.45rem 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: 400 clamp(0.95rem, 2.6vw, 1.1rem) var(--display);
+  color: var(--wood-dark);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.statsTabs button:hover {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.statsTabs button[aria-selected="true"] {
+  background: linear-gradient(#ffe56b, #ffae2b);
+  box-shadow: 0 3px 0 #b86a00;
+  color: #3a1d00;
+}
+
+.tabOff {
+  display: none !important;
+}
+
+/* room at the bottom so the tabs never cover the last row */
+body:has(.statsTabs) .statsPage {
+  padding-bottom: 6rem;
+}

@@ -64,16 +64,55 @@
     setTimeout(then, 520);
   }
 
-  $("modeWho").onclick = () => leaveMenu($("modeWho"), () => show("who"));
+  // ---------- addresses: every screen has its own, so refreshing stays put and the browser's
+  // back button goes one screen back ----------
+  //   (none) the game mode menu · #who Guess Who · #gender a testers' mode · #gender/play a game in it
+  const parentOf = (h) => (h.startsWith("#gender/") ? "#gender" : "");
+  const here = (h) => h || location.pathname + location.search;
+  let pendingGender = false;   // opened on #gender before the tester mode finished loading
+  function route() {
+    const h = location.hash;
+    if (!h.startsWith("#gender")) window.GenderMode?.toStart?.();   // never leave a game running out of sight
+    if (h === "#who") return show("who");
+    if (h.startsWith("#gender")) {
+      if (!tester) { pendingGender = true; return show("menu"); }
+      pendingGender = false;
+      // a game can't carry on after a refresh: back to picking one (to that history entry, if it's the one before)
+      if (h !== "#gender" && !window.GenderMode.playing()) {
+        if (history.state?.prev === "#gender") return history.back();
+        history.replaceState({ prev: "" }, "", "#gender");
+      }
+      if (location.hash === "#gender") window.GenderMode.toStart();
+      if (document.body.dataset.screen !== "gender") { show("gender"); window.GenderMode.open(); }
+      return;
+    }
+    show("menu");
+  }
+  // forward: a new history entry that remembers where it came from; up: back one entry when that is
+  // the screen above, otherwise straight to the screen above
+  function go(h) {
+    if (location.hash === h) return;
+    history.pushState({ prev: location.hash }, "", here(h));
+    route();
+  }
+  function up() {
+    const parent = parentOf(location.hash);
+    if (history.state && history.state.prev === parent) return history.back();
+    history.replaceState(parent ? { prev: "" } : {}, "", here(parent));
+    route();
+  }
+  addEventListener("popstate", route);
+
+  $("modeWho").onclick = () => leaveMenu($("modeWho"), () => go("#who"));
   // back to the menu from Guess Who: the "Game modes" link under the folder, or the logo
-  document.querySelector(".modesLink").onclick = () => show("menu");
-  document.querySelector(".sheet .logo")?.addEventListener("click", () => show("menu"));
+  document.querySelector(".modesLink").onclick = up;
+  document.querySelector(".sheet .logo")?.addEventListener("click", up);
 
   // ---------- Guess the Gender: tester access ----------
   let taps = [];
   genderCard.onclick = () => {
     if (tester) {
-      leaveMenu(genderCard, () => { show("gender"); window.GenderMode?.open(); });
+      leaveMenu(genderCard, () => go("#gender"));
       return;
     }
     // looks like a plain "not yet" wiggle; 5 quick taps open the password box
@@ -140,8 +179,9 @@
       const script = document.createElement("script");
       script.textContent = js;
       document.body.append(script);
-      window.GenderMode?.init({ genders: JSON.parse(genders), cookies: regular, back: () => show("menu") });
+      window.GenderMode?.init({ genders: JSON.parse(genders), cookies: regular, back: up, onPlay: () => go("#gender/play") });
       setTester(!!window.GenderMode);
+      if (pendingGender && window.GenderMode) route();
       return !!window.GenderMode;
     } catch (err) {
       if (err.message === "pass") store.del(PASS_KEY);   // expired, or the password changed
@@ -165,8 +205,9 @@
 
   // ---------- start ----------
   const params = new URLSearchParams(location.search);
-  // a shared board link (or test mode) goes straight into Guess Who
-  show(params.has("board") || params.has("demo") ? "who" : "menu");
+  // a shared board link (or test mode) goes straight into Guess Who; otherwise the address says where
+  if (params.has("board") || params.has("demo")) history.replaceState({}, "", "#who");
+  route();
   const saved = store.get(PASS_KEY);
   if (saved && url) loadTesterMode(saved);
 })();
