@@ -21,26 +21,29 @@
   const el = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Guess Who: a tabletop board, 3 rows of 5 flip-up frames; a few are already flipped down
-  const frames = sample(15).map((c, i) => {
-    const frame = el("span", "gwFrame"), flap = el("span", "gwFlap"), img = new Image();
-    img.src = c.src; img.alt = ""; img.draggable = false; img.className = "gwFace";
-    flap.append(img, el("span", "gwBack"));
-    frame.append(flap);
-    frame.style.setProperty("--i", i);
-    document.querySelector(".gwGrid").append(frame);
-    return frame;
+  // Guess Who: a tabletop board, 3 rows of 5 upright cards; a few are already flipped down
+  const tray = document.querySelector(".gwTray");
+  tray.insertAdjacentElement("beforebegin", el("span", "gwShadow"));
+  const frames = [];
+  sample(15).forEach((c, i) => {
+    if (i % 5 === 0) tray.append(el("span", "gwRow"));
+    const frame = el("span", "gwFrame"), card = el("span", "gwCard"), img = new Image();
+    img.src = c.src; img.alt = ""; img.draggable = false; img.className = "gwFace"; img.decoding = "async";
+    card.append(img);
+    frame.append(card);
+    tray.lastChild.append(frame);
+    frames.push(frame);
   });
   for (let k = 0; k < 3; k++) frames[Math.floor(Math.random() * frames.length)].classList.add("down");
-  // like someone is playing: now and then a frame flips down, or back up
+  // like someone is playing, calmly: now and then one card goes down, and a while later one comes back up
+  let turn = 0;
   const flip = () => {
-    const f = frames[Math.floor(Math.random() * frames.length)];
-    const down = frames.filter((x) => x.classList.contains("down")).length;
-    if (f.classList.contains("down") || down < 5) f.classList.toggle("down");
+    const down = frames.filter((f) => f.classList.contains("down"));
+    const up = frames.filter((f) => !f.classList.contains("down"));
+    const pool = turn++ % 2 === 0 && down.length < 6 ? up : down.length ? down : up;
+    pool[Math.floor(Math.random() * pool.length)].classList.toggle("down");
   };
-  if (!calm) setInterval(() => { if (!$("modes").hidden && document.visibilityState === "visible") flip(); }, 1100);
-  // hovering the board: a quick round of flips
-  $("modeWho").addEventListener("pointerenter", () => { if (!calm) [0, 120, 240].forEach((t) => setTimeout(flip, t)); });
+  if (!calm) setInterval(() => { if (!$("modes").hidden && document.visibilityState === "visible") flip(); }, 2500);
 
   // the second mode: a sealed cookie jar with cookie silhouettes and question marks inside
   const inside = document.querySelector(".jarInside");
