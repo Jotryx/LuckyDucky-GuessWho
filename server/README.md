@@ -29,6 +29,13 @@ python pack.py --seed     # the same, plus the current counts from Cloudflare (f
 The first start without `data/stats.json` loads `seed.json` (the counts copied from Cloudflare),
 if the zip has one. After that, `data/stats.json` is used and the seed is ignored.
 
+## Guess the Gender stats
+
+Testers' answers are sent to `POST /tester/event` (with their tester pass) and counted in
+`data/stats.json` under `gtg`: totals per cookie and a few records, nothing about who answered.
+The game's **📊 Stats** button shows them (`GET /tester/stats`, tester pass needed). The logic is in
+`gtg-stats.js`. They never show on the public stats page.
+
 ## Updating Guess the Gender
 
 Edit the files in `../worker/private/`, run `python pack.py` (without `--seed`), and upload the

@@ -40,7 +40,7 @@ if "--seed" in sys.argv:
     seed()
 zip_path = HERE / "server.zip"
 with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
-    for f in ("index.js", "package.json"):
+    for f in ("index.js", "gtg-stats.js", "package.json"):
         z.write(HERE / f, f)
     if "--seed" in sys.argv:   # only when asked: a seed in a normal update is never needed
         z.write(HERE / "seed.json", "seed.json")

@@ -6,6 +6,7 @@
 //   GET  /stats          all totals, unique players and top lists, as JSON
 //   POST /unlock         { password } -> { ok, token }: a signed tester pass, valid 30 days
 //   GET  /tester/<file>  Authorization: Bearer <token> -> a file of the testers-only mode
+//   POST /tester/event, GET /tester/stats: Guess the Gender stats for testers, see gtg-stats.js
 //
 // Settings come from environment variables, or from config.json next to this file:
 //   SALT             long random secret: signs player and tester passes, hashes player ids
@@ -24,6 +25,7 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypt
 import { readFileSync, writeFileSync, renameSync, mkdirSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import * as gtgStats from "./gtg-stats.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const config = (() => {
@@ -85,6 +87,7 @@ if (seed && !data.live && (seed.exported || 0) > (data.exported || 0)) {
   console.log(`loaded ${Object.keys(data.players).length} players from data/stats.json${data.live ? "" : " (no real events yet)"}`);
 }
 data.tallies ||= {}; data.players ||= {};
+gtgStats.ensure(data);
 
 let dirty = true;
 function save() {
@@ -312,6 +315,32 @@ async function handleUnlock(req, res) {
   json(res, { ok: true, token: `${exp}.${testerSig(exp)}` });
 }
 
+// the gender list, re-read at most once a minute (so an uploaded change is picked up)
+let gendersCache = null, gendersAt = 0;
+function genders() {
+  if (!gendersCache || Date.now() - gendersAt > 60e3) { gendersCache = parseGenders(privateFile("genders.txt")); gendersAt = Date.now(); }
+  return gendersCache;
+}
+
+// Guess the Gender stats: testers send what they answered (with their pass) and can see the totals
+let gtgCache = null, gtgAt = 0;
+async function handleTesterEvent(req, res) {
+  if (!fromGame(req) || !looksLikeBrowser(req)) return json(res, { ok: false, error: "origin" });
+  if (!allowed("event", ipOf(req))) return json(res, { ok: false, error: "slow down" });
+  let body;
+  try { body = JSON.parse(await readBody(req)); } catch { return json(res, { ok: false }); }
+  if (!validTesterPass(body?.token)) return json(res, { ok: false, error: "pass" });
+  const events = Array.isArray(body.events) ? body.events.slice(0, 300) : [];
+  if (gtgStats.addEvents(data.gtg, events, genders())) { dirty = true; data.live = true; gtgCache = null; }
+  json(res, { ok: true });
+}
+function handleTesterStats(req, res) {
+  const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
+  if (!validTesterPass(token)) return send(res, 401, "Not found");
+  if (!gtgCache || Date.now() - gtgAt > 5e3) { gtgCache = JSON.stringify(gtgStats.summary(data.gtg, genders())); gtgAt = Date.now(); }
+  send(res, 200, gtgCache, { "Content-Type": "application/json", "Cache-Control": "private, no-store" });
+}
+
 function handleTesterFile(req, res, name) {
   const file = Object.hasOwn(TESTER_FILES, name) ? TESTER_FILES[name] : null;
   const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
@@ -327,6 +356,8 @@ http.createServer(async (req, res) => {
     if (req.method === "POST" && path === "/event") return await handleEvents(req, res);
     if (req.method === "GET" && path === "/stats") return handleStats(res);
     if (req.method === "POST" && path === "/unlock") return await handleUnlock(req, res);
+    if (req.method === "POST" && path === "/tester/event") return await handleTesterEvent(req, res);
+    if (req.method === "GET" && path === "/tester/stats") return handleTesterStats(req, res);
     if (req.method === "GET" && path.startsWith("/tester/")) return handleTesterFile(req, res, path.slice(8));
     send(res, 200, "Cookie Run Guess Who stats", { "Content-Type": "text/plain" });
   } catch (err) {
