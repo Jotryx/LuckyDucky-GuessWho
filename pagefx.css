@@ -1,0 +1,270 @@
+/* Page effects: the "Baking…" intro and the cookie-cutter transition between screens and pages.
+   pagefx.js drives them; a tiny script in each page's <head> sets html[data-pfx] before anything is
+   drawn, so the cover is already there on the very first frame:
+     intro / quick   the loader: a cookie bakes from 0 to 100%, then the screen is cut away
+     enter / cover   the transition cover: the logo with toppings circling it */
+
+.pagefx {
+  display: none;
+}
+
+html[data-pfx] .pagefx {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(110, 96, 255, 0.55), transparent 60%),
+    linear-gradient(160deg, transparent 35%, rgba(12, 8, 45, 0.35)),
+    var(--pfx-bg) 0 0 / 340px 340px repeat,
+    rgb(54, 49, 148);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* while covered, the page underneath can't be clicked or scrolled */
+html[data-pfx],
+html[data-pfx] body {
+  overflow: hidden;
+}
+
+.pfxStage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: clamp(0.5rem, 2vh, 1rem);
+  padding: 16px;
+  text-align: center;
+}
+
+.pfxPresents {
+  margin: 0;
+  font: 400 clamp(1rem, 2.6vw, 1.4rem) var(--display, "Bagel Fat One", system-ui);
+  letter-spacing: 0.06em;
+  color: #fff;
+  -webkit-text-stroke: 0.2em #5e3519;
+  paint-order: stroke fill;
+  animation: pfxUp 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) 0.05s both;
+}
+
+.pfxPresents b {
+  font-weight: 400;
+  color: #ffd84a;
+}
+
+.pfxLogo {
+  width: clamp(200px, 42vw, 380px);
+  filter: drop-shadow(0 8px 12px rgba(10, 5, 40, 0.5));
+  animation: pfxPop 0.75s cubic-bezier(0.3, 1.6, 0.5, 1) 0.15s both, pfxBob 3.5s ease-in-out 1s infinite;
+}
+
+/* ---------- the loader: a cookie bakes ---------- */
+.pfxOven {
+  position: relative;
+  display: none;
+  margin-top: 0.4rem;
+}
+
+html[data-pfx="intro"] .pfxOven,
+html[data-pfx="quick"] .pfxOven,
+html[data-pfx="intro"] .pfxBaking,
+html[data-pfx="quick"] .pfxBaking {
+  display: block;
+}
+
+.pfxCookie {
+  --bake: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(130px, 26vmin, 190px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  animation: pfxPop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) 0.3s both;
+}
+
+.pfxCookie i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+/* raw dough, then golden brown on top as it bakes */
+.pfxDough {
+  background: radial-gradient(circle at 40% 35%, #fff3d6, #f3d9a8 70%, #e6c48c);
+  box-shadow: 0 8px 0 #b98a52, 0 18px 30px rgba(10, 5, 40, 0.45);
+}
+
+.pfxBaked {
+  opacity: var(--bake);
+  background: radial-gradient(circle at 40% 35%, #f6c27a, #d98f42 65%, #a85f22);
+  box-shadow: inset 0 -8px 14px rgba(110, 55, 15, 0.45), inset 0 6px 10px rgba(255, 230, 180, 0.5);
+}
+
+/* chocolate chips pop out as it bakes */
+.pfxChips {
+  opacity: calc(var(--bake) * 1.4 - 0.2);
+  scale: calc(0.6 + var(--bake) * 0.4);
+  background:
+    radial-gradient(circle at 26% 30%, #4a2410 0 7%, transparent 7.5%),
+    radial-gradient(circle at 68% 24%, #4a2410 0 6%, transparent 6.5%),
+    radial-gradient(circle at 78% 58%, #4a2410 0 7.5%, transparent 8%),
+    radial-gradient(circle at 34% 72%, #4a2410 0 6.5%, transparent 7%),
+    radial-gradient(circle at 55% 82%, #4a2410 0 5%, transparent 5.5%),
+    radial-gradient(circle at 18% 55%, #4a2410 0 4.5%, transparent 5%);
+}
+
+.pfxCount {
+  position: relative;
+  font: 400 clamp(2rem, 6vmin, 3rem) / 1 var(--display, "Bagel Fat One", system-ui);
+  color: #fff;
+  -webkit-text-stroke: 0.16em #5e3519;
+  paint-order: stroke fill;
+  font-variant-numeric: tabular-nums;
+}
+
+.pfxCount::after {
+  content: "%";
+  font-size: 0.55em;
+}
+
+.pfxCookie.done {
+  animation: pfxDone 0.45s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+/* steam rising from the oven */
+.pfxSteam {
+  position: absolute;
+  left: 50%;
+  top: -1.6rem;
+  display: flex;
+  gap: 1.1rem;
+  translate: -50% 0;
+}
+
+.pfxSteam i {
+  width: 10px;
+  height: 34px;
+  border-radius: 999px;
+  background: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  filter: blur(1.5px);
+  animation: pfxSteam 1.6s ease-in-out infinite;
+}
+
+.pfxSteam i:nth-child(2) { animation-delay: 0.45s; }
+.pfxSteam i:nth-child(3) { animation-delay: 0.9s; }
+
+.pfxBaking {
+  display: none;
+  margin: 0.2rem 0 0;
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  color: #fff;
+  text-shadow: 0 2px 4px rgba(10, 5, 40, 0.6);
+  animation: pfxUp 0.6s ease 0.45s both;
+}
+
+/* ---------- the transition cover: toppings circle the logo ---------- */
+.pfxOrbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: none;
+  --r: clamp(130px, 26vw, 230px);
+  width: calc(var(--r) * 2);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+  animation: pfxSpin 4s linear infinite;
+}
+
+html[data-pfx="enter"] .pfxOrbit,
+html[data-pfx="cover"] .pfxOrbit {
+  display: block;
+}
+
+.pfxOrbit img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(34px, 6vw, 52px);
+  translate: -50% -50%;
+  transform: rotate(calc(var(--i) * 90deg + 45deg)) translateY(calc(-1 * var(--r))) rotate(calc(var(--i) * -90deg - 45deg));
+  filter: drop-shadow(0 3px 3px rgba(10, 5, 40, 0.5));
+}
+
+.pfxOrbit img:nth-child(1) { --i: 0; }
+.pfxOrbit img:nth-child(2) { --i: 1; }
+.pfxOrbit img:nth-child(3) { --i: 2; }
+.pfxOrbit img:nth-child(4) { --i: 3; }
+
+/* the LuckyDucky badge */
+.pfxYt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  border: 3px solid #b0804f;
+  border-radius: 999px;
+  background: #e8cdaa;
+  color: #5e3519;
+  font-weight: 800;
+  font-size: 0.95rem;
+  box-shadow: 0 4px 0 #8a5630, 0 10px 18px rgba(10, 5, 40, 0.35);
+  rotate: -2deg;
+  animation: pfxUp 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) 0.35s both;
+}
+
+.pfxYt svg {
+  width: 28px;
+  height: 20px;
+}
+
+/* ---------- keyframes ---------- */
+@keyframes pfxUp {
+  from { opacity: 0; translate: 0 24px; }
+}
+
+@keyframes pfxPop {
+  from { opacity: 0; scale: 0.4; }
+}
+
+@keyframes pfxBob {
+  50% { translate: 0 -6px; rotate: 1deg; }
+}
+
+@keyframes pfxDone {
+  40% { scale: 1.18; rotate: -6deg; }
+}
+
+@keyframes pfxSteam {
+  0% { opacity: 0; translate: 0 10px; scale: 0.8 0.6; }
+  40% { opacity: 1; }
+  100% { opacity: 0; translate: 0 -26px; scale: 1.2 1; }
+}
+
+@keyframes pfxSpin {
+  to { rotate: 360deg; }
+}
+
+/* the parts of the loader float away just before the screen is cut open */
+.pagefx.leaving .pfxStage > * {
+  transition: opacity 0.25s, translate 0.3s ease-in;
+  opacity: 0;
+  translate: 0 -30px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-pfx] .pagefx {
+    display: none;
+  }
+
+  html[data-pfx],
+  html[data-pfx] body {
+    overflow: auto;
+  }
+}

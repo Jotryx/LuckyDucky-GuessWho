@@ -61,7 +61,7 @@
     document.querySelectorAll(".modeCard").forEach((c) => c !== card && c.classList.add("notChosen"));
     fx().burst?.(card, 12, 1.1);
     $("modes").classList.add("leaving");
-    setTimeout(then, 520);
+    setTimeout(then, window.PageFX ? 140 : 520);
   }
 
   // ---------- addresses: every screen has its own, so refreshing stays put and the browser's
@@ -70,7 +70,17 @@
   const parentOf = (h) => (h.startsWith("#gender/") ? "#gender" : "");
   const here = (h) => h || location.pathname + location.search;
   let pendingGender = false;   // opened on #gender before the tester mode finished loading
+  let started = false;
+  // which screen an address shows
+  const screenFor = (h) => (h === "#who" ? "who" : h.startsWith("#gender") && tester ? "gender" : "menu");
+  // changing screens plays the cookie-cutter transition (pagefx.js); within a screen it doesn't
   function route() {
+    const target = screenFor(location.hash);
+    if (started && window.PageFX && target !== document.body.dataset.screen) return PageFX.swap(routeNow);
+    started = true;
+    routeNow();
+  }
+  function routeNow() {
     const h = location.hash;
     if (!h.startsWith("#gender")) window.GenderMode?.toStart?.();   // never leave a game running out of sight
     if (h === "#who") return show("who");

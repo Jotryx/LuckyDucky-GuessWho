@@ -7,18 +7,45 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../style.css?v=20261130-2126">
-<link rel="stylesheet" href="stats.css?v=20261130-2126">
+<link rel="stylesheet" href="../style.css?v=20261130-2142">
+<link rel="stylesheet" href="stats.css?v=20261130-2142">
+<link rel="stylesheet" href="../pagefx.css?v=20261130-2142">
+<script>
+  // page effects: decide before the first frame whether this load shows the intro, a quick intro, or
+  // the second half of a page transition (see pagefx.js)
+  (function () {
+    try {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      var s = sessionStorage;
+      document.documentElement.dataset.pfx = s.getItem("pfx-nav") ? "enter" : s.getItem("pfx-seen") ? "quick" : "intro";
+    } catch (e) {}
+  })();
+</script>
 </head>
 <body class="statsBody">
+<div id="pagefx" class="pagefx" aria-hidden="true" style="--pfx-bg: url('../backgrounds/default-blue.svg')">
+  <div class="pfxStage">
+    <p class="pfxPresents"><b>LuckyDucky</b> presents</p>
+    <img class="pfxLogo" src="../images/logo.png" alt="">
+    <div class="pfxOrbit">
+      <img src="../fx/topping_caramel_3.webp" alt=""><img src="../fx/topping_raspberry_3.webp" alt=""><img src="../fx/topping_candy_3.webp" alt=""><img src="../fx/topping_kiwi_3.webp" alt="">
+    </div>
+    <div class="pfxOven">
+      <span class="pfxSteam"><i></i><i></i><i></i></span>
+      <div class="pfxCookie"><i class="pfxDough"></i><i class="pfxBaked"></i><i class="pfxChips"></i><b class="pfxCount">0</b></div>
+    </div>
+    <p class="pfxBaking">Baking cookies…</p>
+    <span class="pfxYt"><svg viewBox="0 0 28 20"><rect width="28" height="20" rx="6" fill="#ff1f3d"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg>@LuckyDucky_CRK</span>
+  </div>
+</div>
 <div class="statsScene" aria-hidden="true"></div>
 <main class="statsPage">
   <header class="statsHead">
-    <a class="statsLogo" href="../index.html" title="Back to the game">
+    <a class="statsLogo" href="../index.html" data-back title="Back to the game">
       <img src="../images/logo.png" alt="Cookie Run Guess Who" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Guess Who'}))">
     </a>
     <h1 class="statsTitle">Cookie Stats</h1>
-    <a class="ghost backLink" href="../index.html">← Back to the game</a>
+    <a class="ghost backLink" href="../index.html" data-back>← Back to the game</a>
   </header>
 
   <section class="statsSheet">
@@ -39,9 +66,10 @@
     </div>
   </section>
 </main>
-<script src="../stats-config.js?v=20261130-2126"></script>
-<script src="../cookies.js?v=20261130-2126"></script>
-<script src="../backgrounds.js?v=20261130-2126"></script>
-<script src="stats-page.js?v=20261130-2126"></script>
+<script src="../pagefx.js?v=20261130-2142"></script>
+<script src="../stats-config.js?v=20261130-2142"></script>
+<script src="../cookies.js?v=20261130-2142"></script>
+<script src="../backgrounds.js?v=20261130-2142"></script>
+<script src="stats-page.js?v=20261130-2142"></script>
 </body>
 </html>
