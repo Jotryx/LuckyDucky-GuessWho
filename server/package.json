@@ -1,0 +1,9 @@
+{
+  "name": "luckyducky-guesswho-stats",
+  "private": true,
+  "type": "module",
+  "description": "Stats and the testers-only modes for Cookie Run Guess Who (no dependencies)",
+  "main": "index.js",
+  "scripts": { "start": "node index.js" },
+  "engines": { "node": ">=18.17" }
+}

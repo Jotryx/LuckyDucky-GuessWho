@@ -6,3 +6,10 @@ node_modules/
 # so they must never be in this (public) repo
 message.txt
 worker/private/
+
+# the Node stats server: its zip holds the private files, its data and settings stay on the host
+server/server.zip
+server/seed.json
+server/data/
+server/config.json
+server/private/

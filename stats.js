@@ -54,7 +54,7 @@
       .finally(() => { asking = false; });
   }
 
-  let queue = [], sent = 0;
+  let queue = [], sent = 0, closing = false;
   function flush() {
     if (!queue.length) return;
     if (!pass) { getPass(); return; }   // events wait until there's a pass
@@ -67,10 +67,16 @@
       if (queue.length) flush();
       return;
     }
-    // text/plain avoids a CORS preflight; sendBeacon still delivers when the tab is closing
-    const blob = new Blob([body], { type: "text/plain" });
-    if (!(navigator.sendBeacon && navigator.sendBeacon(url + "/event", blob))) {
-      fetch(url + "/event", { method: "POST", body, keepalive: true, headers: { "Content-Type": "text/plain" } }).catch(() => {});
+    // text/plain avoids a CORS preflight. While the tab is open the answer is read, so a pass the
+    // server no longer accepts (e.g. after moving servers) is swapped for a new one; when the tab is
+    // closing, sendBeacon still delivers.
+    const send = () => fetch(url + "/event", { method: "POST", body, keepalive: true, headers: { "Content-Type": "text/plain" } });
+    if (closing) {
+      if (!(navigator.sendBeacon && navigator.sendBeacon(url + "/event", new Blob([body], { type: "text/plain" })))) send().catch(() => {});
+    } else {
+      send().then((r) => r.json()).then((d) => {
+        if (d && d.error === "pass" && pass && body.includes(pass)) { pass = null; store.set(PASS_KEY, ""); getPass(); }
+      }).catch(() => {});
     }
     if (queue.length) flush();
   }
@@ -80,8 +86,8 @@
     if (queue.length >= 100) flush();
   };
   setInterval(flush, 60000);
-  addEventListener("visibilitychange", () => document.visibilityState === "hidden" && flush());
-  addEventListener("pagehide", flush);
+  addEventListener("visibilitychange", () => { closing = document.visibilityState === "hidden"; if (closing) flush(); });
+  addEventListener("pagehide", () => { closing = true; flush(); });
 
   // starting message, unless something more specific was already said
   if (debug) addEventListener("DOMContentLoaded", () => label || say(pass ? "on – this browser has a player pass" : "on – asking for a player pass…"));
