@@ -55,6 +55,14 @@
   }
 
   let queue = [], sent = 0, closing = false;
+  // the server refused our pass (e.g. it was made by the old server): forget it, ask for a new one
+  // and send that batch again with it
+  function renewPass(body) {
+    if (!pass || !body.includes(pass)) return;   // already renewed
+    pass = null; store.set(PASS_KEY, "");
+    try { queue.unshift(...JSON.parse(body).events); } catch {}
+    getPass();
+  }
   function flush() {
     if (!queue.length) return;
     if (!pass) { getPass(); return; }   // events wait until there's a pass
@@ -62,7 +70,10 @@
     if (debug) {   // debug mode reads the answer, so it can say whether the batch was accepted
       fetch(url + "/event", { method: "POST", body, headers: { "Content-Type": "text/plain" } })
         .then((r) => r.json())
-        .then((d) => { sent++; say(d.ok ? `on – ${sent} batch${sent > 1 ? "es" : ""} sent and accepted` : `a batch was refused (${d.error || "unknown"})`, !d.ok); })
+        .then((d) => {
+          if (d && d.error === "pass") { say("old player pass refused – getting a new one", true); renewPass(body); return; }
+          sent++; say(d.ok ? `on – ${sent} batch${sent > 1 ? "es" : ""} sent and accepted` : `a batch was refused (${d.error || "unknown"})`, !d.ok);
+        })
         .catch(() => say("can't reach the stats server – an ad or tracker blocker is probably blocking it", true));
       if (queue.length) flush();
       return;
@@ -75,7 +86,7 @@
       if (!(navigator.sendBeacon && navigator.sendBeacon(url + "/event", new Blob([body], { type: "text/plain" })))) send().catch(() => {});
     } else {
       send().then((r) => r.json()).then((d) => {
-        if (d && d.error === "pass" && pass && body.includes(pass)) { pass = null; store.set(PASS_KEY, ""); getPass(); }
+        if (d && d.error === "pass") renewPass(body);
       }).catch(() => {});
     }
     if (queue.length) flush();
