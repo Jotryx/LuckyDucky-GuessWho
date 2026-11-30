@@ -8,7 +8,7 @@
 
 The zip holds the private files from ../worker/private, so never share it or commit it.
 """
-import json, subprocess, sys, zipfile
+import json, subprocess, sys, time, zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -32,7 +32,7 @@ def seed():
             tallies[key] = min(tallies.get(key, v), v) if key.startswith("min:") else tallies.get(key, 0) + v
     players = {r["h"]: [r["first_day"], r["last_day"], r["last_visit"]]
                for r in d1("SELECT h, first_day, last_day, last_visit FROM players")}
-    (HERE / "seed.json").write_text(json.dumps({"tallies": tallies, "players": players}), encoding="utf-8")
+    (HERE / "seed.json").write_text(json.dumps({"tallies": tallies, "players": players, "exported": int(time.time() * 1000)}), encoding="utf-8")
     print(f"seed.json: {len(tallies)} counters, {len(players)} players")
 
 

@@ -32,6 +32,7 @@ const config = (() => {
 const SALT = process.env.SALT || config.SALT || "";
 const GENDER_PASSWORD = process.env.GENDER_PASSWORD || config.GENDER_PASSWORD || "";
 const PORT = +(process.env.PORT || config.PORT || 3014);
+const HOST = process.env.HOST || config.HOST || "0.0.0.0";   // all IPv4 addresses, so the host's proxy can reach it
 if (!SALT || SALT.length < 16) {
   console.error("SALT is missing or too short (16+ characters). Set it as an environment variable or in config.json.");
   process.exit(1);
@@ -72,13 +73,16 @@ const DATA_FILE = join(DATA_DIR, "stats.json");
 const SEED_FILE = join(HERE, "seed.json");   // the counts copied over from Cloudflare, read once
 mkdirSync(DATA_DIR, { recursive: true });
 
+// data.live turns true with the first real event; until then a newer seed.json replaces the data,
+// so the counts can be copied over from Cloudflare again right before the site switches
 let data = { tallies: {}, players: {} };
-if (existsSync(DATA_FILE)) {
-  data = JSON.parse(readFileSync(DATA_FILE, "utf8"));
-  console.log(`loaded ${Object.keys(data.players).length} players from data/stats.json`);
-} else if (existsSync(SEED_FILE)) {
-  data = JSON.parse(readFileSync(SEED_FILE, "utf8"));
-  console.log(`no data yet: started from seed.json (${Object.keys(data.players).length} players)`);
+const seed = existsSync(SEED_FILE) ? JSON.parse(readFileSync(SEED_FILE, "utf8")) : null;
+if (existsSync(DATA_FILE)) data = JSON.parse(readFileSync(DATA_FILE, "utf8"));
+if (seed && !data.live && (seed.exported || 0) > (data.exported || 0)) {
+  data = seed;
+  console.log(`started from seed.json (${Object.keys(data.players).length} players)`);
+} else {
+  console.log(`loaded ${Object.keys(data.players).length} players from data/stats.json${data.live ? "" : " (no real events yet)"}`);
 }
 data.tallies ||= {}; data.players ||= {};
 
@@ -259,7 +263,7 @@ async function handleEvents(req, res) {
       if (Number.isFinite(e.q) && e.q >= 0 && e.q < 500) { inc("win_q_total", Math.round(e.q)); inc("wins_q"); }
     }
   }
-  dirty = true;
+  dirty = true; data.live = true;
   json(res, { ok: true });
 }
 
@@ -329,4 +333,4 @@ http.createServer(async (req, res) => {
     console.error("error:", err && (err.stack || err.message || String(err)));
     if (!res.headersSent) json(res, { ok: false, error: "server" });
   }
-}).listen(PORT, () => console.log(`Guess Who stats listening on port ${PORT}`));
+}).listen(PORT, HOST, () => console.log(`Guess Who stats listening on ${HOST}:${PORT}`));
