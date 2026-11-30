@@ -2241,393 +2241,13 @@ body[data-guessing="true"] .card[aria-pressed="true"] {
 }
 
 /* =========================================================
-   Game mode menu (modes.js)
+   Game mode menu (modes.js): its styles are in the "Game mode stage" part at the end
    ========================================================= */
 
 /* only one screen at a time: the menu, Guess Who (the folder) or a tester mode */
 body[data-screen="menu"] .folder,
 body[data-screen="gender"] .folder {
   display: none;
-}
-
-.modes {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  height: 100%;
-  padding: clamp(4.5rem, 12vh, 7rem) 16px 1.5rem;
-  overflow-y: auto;
-}
-
-.modes.leaving .modesSheet {
-  animation: modesOut 0.5s cubic-bezier(0.5, 0, 0.75, 0) forwards;
-}
-
-@keyframes modesOut {
-  to {
-    transform: translateY(40px) scale(0.92);
-    opacity: 0;
-  }
-}
-
-.modesSheet {
-  position: relative;
-  width: min(940px, 100%);
-  padding: clamp(4.6rem, 11vw, 7rem) clamp(16px, 3vw, 2.4rem) clamp(1.2rem, 3vw, 2.2rem);
-  border: 5px solid var(--tan-edge);
-  border-radius: 28px;
-  background: var(--tan);
-  box-shadow: 0 7px 0 rgba(20, 10, 60, 0.45), 0 24px 20px -14px rgba(0, 0, 0, 0.35);
-  text-align: center;
-  animation: pop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both;
-}
-
-.modesLogo {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  margin: 0;
-  width: min(460px, 82vw);
-  translate: -50% -55%;
-  animation: drop 0.9s cubic-bezier(0.3, 1.6, 0.5, 1) 0.1s both, modesBob 4.5s ease-in-out 1s infinite;
-}
-
-/* the shared "bob" would undo the centring (it animates translate), so this one keeps it */
-@keyframes modesBob {
-  50% {
-    translate: -50% calc(-55% - 5px);
-  }
-}
-
-.modesLogo img {
-  display: block;
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.2));
-}
-
-.modesTitle {
-  margin: 0 0 1.2rem;
-  font: 400 clamp(1.6rem, 4vw, 2.4rem) / 1.1 var(--display);
-  color: #fff;
-  -webkit-text-stroke: 0.2em var(--wood);
-  paint-order: stroke fill;
-  letter-spacing: 0.04em;
-}
-
-.modeCards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  gap: clamp(0.9rem, 2.5vw, 1.6rem);
-}
-
-.modeCard {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.9rem 0.9rem 1.2rem;
-  border: 5px solid var(--tan-edge);
-  border-radius: 24px;
-  background: var(--tan-lite);
-  box-shadow: 0 6px 0 var(--wood), 0 14px 22px rgba(0, 0, 0, 0.22);
-  color: var(--ink);
-  font: inherit;
-  cursor: pointer;
-  overflow: hidden;
-  animation: modeIn 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both;
-  transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.18s;
-}
-
-.modeCard + .modeCard {
-  animation-delay: 0.12s;
-}
-
-@keyframes modeIn {
-  from {
-    transform: translateY(60px) rotate(-4deg) scale(0.8);
-    opacity: 0;
-  }
-}
-
-.modeCard:hover {
-  transform: translateY(-6px) rotate(-1deg);
-  box-shadow: 0 10px 0 var(--wood), 0 22px 28px rgba(0, 0, 0, 0.25);
-}
-
-.modeCard + .modeCard:hover {
-  transform: translateY(-6px) rotate(1deg);
-}
-
-.modeCard:active {
-  transform: translateY(3px);
-  box-shadow: 0 2px 0 var(--wood);
-}
-
-.modeCard:focus-visible {
-  outline: 4px solid var(--mint);
-  outline-offset: 4px;
-}
-
-.modeCard.chosen {
-  animation: chosen 0.5s ease-in forwards;
-}
-
-@keyframes chosen {
-  30% {
-    transform: scale(1.06) rotate(-2deg);
-  }
-  to {
-    transform: scale(1.12);
-    opacity: 0;
-  }
-}
-
-.modeCard.notChosen {
-  animation: notChosen 0.4s ease-in forwards;
-}
-
-@keyframes notChosen {
-  to {
-    transform: translateY(40px) scale(0.85);
-    opacity: 0;
-  }
-}
-
-/* the cookie window at the top of each card */
-.modeArt {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  width: 100%;
-  height: clamp(130px, 22vh, 190px);
-  border-radius: 16px;
-  border: 4px solid var(--tray-edge);
-  background: radial-gradient(circle at 50% 120%, #4b3dc0, var(--tray) 70%);
-  overflow: hidden;
-}
-
-.modeArt img,
-.modeArt .mystery {
-  width: 38%;
-  max-width: 130px;
-  aspect-ratio: 1;
-  margin: 0 -4%;
-  border-radius: 16px;
-  border: 3px solid #2c1d33;
-  object-fit: cover;
-  translate: 0 18%;
-  rotate: calc((var(--i) - 1) * 9deg);
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.35);
-  animation: artBob 2.6s ease-in-out calc(var(--i) * -0.6s) infinite;
-}
-
-.modeArt img:nth-child(2),
-.modeArt .mystery:nth-child(2) {
-  z-index: 1;
-  width: 44%;
-}
-
-@keyframes artBob {
-  50% {
-    translate: 0 8%;
-  }
-}
-
-/* Guess Who: two fanned-out rows of cookie cards (back row higher and a bit darker), sized by the
-   window's height so they fill it on phones too; the fans spread a little wider on hover */
-.whoArt {
-  container-type: size;
-}
-
-.whoArt img,
-.whoArt img:nth-child(2) {
-  position: absolute;
-  left: 50%;
-  z-index: auto;
-  max-width: none;
-  margin: 0;
-  translate: calc(-50% + var(--dx)) 0;
-  animation: fanIn 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) calc(0.25s + var(--i) * 0.06s) both,
-    fanBob 3s ease-in-out calc(var(--i) * -0.45s) infinite;
-  transition: rotate 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-
-.whoArt img.back {
-  --dx: calc(var(--o) * 11cqw);   /* spread sideways as well as rotated, so the whole window fills */
-  bottom: 30%;
-  width: min(23cqw, 46cqh);
-  transform-origin: 50% 230%;
-  rotate: calc(var(--o) * 8deg);
-  filter: brightness(0.78) saturate(0.85);
-}
-
-.whoArt img.front {
-  --dx: calc(var(--o) * 13cqw);
-  bottom: -8%;
-  width: min(28cqw, 58cqh);
-  transform-origin: 50% 210%;
-  rotate: calc(var(--o) * 9deg);
-  animation-delay: calc(0.55s + var(--i) * 0.07s), calc(var(--i) * -0.45s - 0.2s);
-}
-
-.modeCard:hover .whoArt img.back {
-  rotate: calc(var(--o) * 11deg);
-}
-
-.modeCard:hover .whoArt img.front {
-  rotate: calc(var(--o) * 12deg);
-}
-
-@keyframes fanIn {
-  from {
-    rotate: 0deg;
-    scale: 0.6;
-    opacity: 0;
-  }
-}
-
-@keyframes fanBob {
-  50% {
-    translate: calc(-50% + var(--dx)) -6px;
-  }
-}
-
-/* Guess the Gender: face-down mystery cards with pronoun bubbles */
-.modeArt .mystery {
-  display: grid;
-  place-items: center;
-  font: 400 clamp(2.6rem, 6vw, 4rem) / 1 var(--display);
-  color: #fff;
-  -webkit-text-stroke: 0.08em var(--wood);
-  paint-order: stroke fill;
-  background: linear-gradient(var(--tan-lite), var(--tan));
-  border-color: var(--wood);
-}
-
-.pronounChip {
-  position: absolute;
-  top: calc(12% + var(--i) * 4%);
-  left: calc(10% + var(--i) * 30%);
-  z-index: 2;
-  padding: 0.15rem 0.7rem;
-  border-radius: 999px;
-  font: 400 1.05rem var(--display);
-  color: #fff;
-  background: linear-gradient(#ff7ab6, var(--gum));
-  box-shadow: 0 3px 0 #b02a68;
-  animation: chipFloat 2.4s ease-in-out calc(var(--i) * -0.8s) infinite;
-}
-
-.chipHe {
-  background: linear-gradient(#7fd3ff, #3a9bea);
-  box-shadow: 0 3px 0 #1d5f9e;
-}
-
-.chipThey {
-  background: linear-gradient(#b99bff, #8a5ce8);
-  box-shadow: 0 3px 0 #5631a8;
-}
-
-@keyframes chipFloat {
-  50% {
-    translate: 0 -8px;
-    rotate: 4deg;
-  }
-}
-
-.modeName {
-  font: 400 clamp(1.5rem, 3.4vw, 2rem) / 1.1 var(--display);
-  color: var(--wood-dark);
-}
-
-.modeText {
-  max-width: 30ch;
-  font-weight: 700;
-  color: #6b4426;
-}
-
-.modePlay {
-  margin-top: 0.3rem;
-  pointer-events: none;   /* the whole card is the button */
-}
-
-/* "coming soon": dimmed, ribbon across the corner, no Play button */
-.modeCard.soon .modePlay,
-.modeCard.soon .modeTesterText,
-.modeCard.tester .modeSoonText,
-.modeCard.tester .soonRibbon {
-  display: none;
-}
-
-.modeCard.soon .modeArt {
-  filter: saturate(0.6) brightness(0.85);
-}
-
-.modeCard.soon .modeSoonText {
-  font: 400 1.15rem var(--display);
-  color: #8c1238;
-}
-
-.soonRibbon {
-  position: absolute;
-  top: 26px;
-  right: -46px;
-  z-index: 3;
-  width: 190px;
-  padding: 0.3rem 0;
-  rotate: 35deg;
-  font: 400 1rem var(--display);
-  letter-spacing: 0.04em;
-  color: #fff;
-  background: linear-gradient(#ff5a78, #e22d55 60%, #b81d42);
-  box-shadow: 0 4px 0 rgba(94, 20, 40, 0.5);
-  text-shadow: 0 2px 0 rgba(94, 20, 40, 0.6);
-  animation: ribbonShine 3s ease-in-out infinite;
-}
-
-@keyframes ribbonShine {
-  50% {
-    filter: brightness(1.15);
-  }
-}
-
-/* a tap on a "coming soon" card just says no */
-.modeCard.nope {
-  animation: cardNope 0.4s ease-out;
-}
-
-@keyframes cardNope {
-  20% {
-    transform: rotate(-3deg) scale(0.98);
-  }
-  40% {
-    transform: rotate(3deg);
-  }
-  60% {
-    transform: rotate(-2deg);
-  }
-  80% {
-    transform: rotate(1deg);
-  }
-}
-
-/* just unlocked: a golden flash */
-.modeCard.unlocking {
-  animation: unlockFlash 1.2s ease-out;
-}
-
-@keyframes unlockFlash {
-  0% {
-    box-shadow: 0 6px 0 var(--wood), 0 0 0 0 rgba(255, 216, 74, 0.9);
-  }
-  40% {
-    transform: scale(1.05);
-    box-shadow: 0 6px 0 var(--wood), 0 0 40px 18px rgba(255, 216, 74, 0.8);
-  }
 }
 
 .unlockDialog {
@@ -2679,24 +2299,734 @@ body[data-screen="gender"] .folder {
   border-radius: 6px;
 }
 
-/* the LuckyDucky YouTube badge on the menu (and Guess the Gender): on phones it sits under the logo */
-@media (max-width: 860px) {
-  .modesSheet .yt {
-    position: relative;
-    right: auto;
-    top: auto;
-    width: fit-content;
-    margin: -0.4rem auto 0.9rem;
-    rotate: -2deg;
-  }
-}
-
 /* the Guess Who logo leads back to the menu */
 .sheet .logo {
   cursor: pointer;
 }
 
-/* Background picker on the mode menu */
-.modesBg {
-  margin-top: 1.2rem;
+/* =========================================================
+   Game mode stage (the menu, modes.js): a full-screen stage instead of a sheet. Sun rays and two
+   spotlights over the background, the logo on top, and each mode on its own podium:
+   Guess Who as a real tabletop board, the second mode as a locked cookie jar.
+   ========================================================= */
+.modes {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(0.6rem, 2vh, 1.4rem) 16px clamp(1.4rem, 4vh, 2.6rem);
+}
+
+/* ---------- the sky: rays, spotlights, floor glow ---------- */
+.modesSky {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 32% at 50% 100%, rgba(255, 216, 74, 0.28), transparent 70%),
+    radial-gradient(circle at 50% 40%, transparent 45%, rgba(10, 5, 40, 0.5));
+}
+
+.modesRays {
+  position: absolute;
+  left: 50%;
+  top: 24%;
+  width: 240vmax;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 216, 74, 0.13) 0 7deg, transparent 7deg 15deg);
+  -webkit-mask: radial-gradient(circle, #000 8%, transparent 42%);
+  mask: radial-gradient(circle, #000 8%, transparent 42%);
+  animation: stageSpin 80s linear infinite;
+}
+
+@keyframes stageSpin {
+  to { rotate: 360deg; }
+}
+
+.modesSpot {
+  position: absolute;
+  top: -12%;
+  width: 46vw;
+  height: 125vh;
+  background: linear-gradient(rgba(255, 246, 220, 0.34), rgba(255, 246, 220, 0.08) 70%, transparent);
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+  transform-origin: 50% 0;
+  filter: blur(6px);
+  mix-blend-mode: screen;
+}
+
+.modesSpot.l {
+  left: -2vw;
+  rotate: -24deg;
+  animation: spotL 7s ease-in-out infinite alternate;
+}
+
+.modesSpot.r {
+  right: -2vw;
+  rotate: 24deg;
+  animation: spotR 8s ease-in-out infinite alternate;
+}
+
+@keyframes spotL {
+  to { rotate: -12deg; }
+}
+
+@keyframes spotR {
+  to { rotate: 12deg; }
+}
+
+/* everything on the stage sits above the sky */
+.modes > :not(.modesSky) {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- corners: Background and the LuckyDucky badge ---------- */
+.modes > .modesBg {
+  position: absolute;
+  left: 16px;
+  top: 14px;
+  z-index: 3;
+}
+
+.modes > .modesYt {
+  position: absolute;
+  right: 18px;
+  top: 16px;
+  z-index: 3;
+}
+
+/* ---------- logo and title banner ---------- */
+.modesHead {
+  display: grid;
+  justify-items: center;
+  margin-top: clamp(1.6rem, 4vh, 2.4rem);
+}
+
+.modesLogo {
+  margin: 0;
+  animation: drop 0.9s cubic-bezier(0.3, 1.6, 0.5, 1) 0.1s both, modesBob 4.5s ease-in-out 1s infinite;
+}
+
+@keyframes modesBob {
+  50% { translate: 0 -6px; }
+}
+
+.modesLogo img {
+  display: block;
+  width: clamp(250px, 34vw, 430px);
+  filter: drop-shadow(0 10px 14px rgba(10, 5, 40, 0.5));
+}
+
+/* "Pick a game mode" on a red ribbon banner with folded tails */
+.modesTitle {
+  position: relative;
+  margin: -0.4rem 0 0;
+  rotate: -1.5deg;
+  animation: pop 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) 0.35s both;
+}
+
+.modesTitle span {
+  position: relative;
+  display: block;
+  padding: 0.35em 2.2em 0.45em;
+  font: 400 clamp(1.25rem, 2.6vw, 1.75rem) / 1 var(--display);
+  letter-spacing: 0.04em;
+  color: #fff;
+  -webkit-text-stroke: 0.16em #7a1030;
+  paint-order: stroke fill;
+  background: linear-gradient(#ff5a78, #e22d55 55%, #b81d42);
+  clip-path: polygon(0 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 50%);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* ---------- the stage with the two stations ---------- */
+.modeStage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 400px));
+  justify-content: center;
+  align-items: end;
+  gap: clamp(1.4rem, 6vw, 6rem);
+  width: 100%;
+  margin-top: clamp(1rem, 3.5vh, 2.4rem);
+}
+
+.station {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  animation: stationIn 0.8s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+.station + .station {
+  animation-delay: 0.12s;
+}
+
+@keyframes stationIn {
+  from { opacity: 0; translate: 0 60px; scale: 0.9; }
+}
+
+.station:focus-visible {
+  outline: 4px solid var(--mint);
+  outline-offset: 8px;
+  border-radius: 24px;
+}
+
+.stationArt {
+  position: relative;
+  z-index: 1;
+  display: block;
+  transition: translate 0.3s cubic-bezier(0.3, 1.6, 0.5, 1), scale 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.station:hover .stationArt {
+  translate: 0 -10px;
+  scale: 1.04;
+}
+
+/* ---------- Guess Who: the tabletop board ---------- */
+.whoBoard {
+  width: min(360px, 82vw);
+  aspect-ratio: 1.2;
+  perspective: 900px;
+  perspective-origin: 50% 0%;
+}
+
+.gwTray {
+  position: absolute;
+  inset: 0 2% 16%;
+  padding: 7% 6% 6%;
+  border-radius: 20px 20px 12px 12px;
+  background: linear-gradient(#ff6b86, #e22d55 45%, #b81d42);
+  box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.35), inset 0 -6px 0 rgba(90, 0, 30, 0.25), 0 10px 0 #8c1238, 0 26px 30px rgba(10, 5, 40, 0.5);
+  transform: rotateX(24deg);
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
+}
+
+.gwGrid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 9% 5%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+/* each frame: a little plastic window on a hinge */
+.gwFrame {
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+.gwFrame::after {
+  content: "";
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  bottom: -7%;
+  height: 14%;
+  border-radius: 4px;
+  background: linear-gradient(#c41d48, #8c1238);
+}
+
+.gwFlap {
+  position: absolute;
+  inset: 0 0 4%;
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.gwFrame.down .gwFlap {
+  transform: rotateX(-104deg);
+}
+
+.gwFace,
+.gwBack {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 7px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.gwFace {
+  object-fit: cover;
+  border: 3px solid #fff6ea;
+  background: #fff6ea;
+  box-shadow: 0 2px 0 rgba(90, 0, 30, 0.35);
+}
+
+.gwBack {
+  transform: rotateX(180deg);
+  background: linear-gradient(#e22d55, #b81d42);
+  border: 3px solid #ff8aa2;
+}
+
+/* the yellow ledge at the front, holding your mystery card */
+.gwLedge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 20%;
+  display: grid;
+  place-items: center;
+  border-radius: 12px 12px 22px 22px;
+  background: linear-gradient(#fff08a, #ffd84a 45%, #ffae2b);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.55), 0 6px 0 #b86a00, 0 16px 20px rgba(10, 5, 40, 0.4);
+}
+
+.gwMystery {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 3.3rem;
+  margin-top: -2.1rem;
+  rotate: -5deg;
+  border: 3px solid #fff6ea;
+  border-radius: 8px;
+  background: radial-gradient(circle at 50% 40%, #4b3dc0, var(--tray) 75%);
+  box-shadow: 0 4px 6px rgba(10, 5, 40, 0.45);
+  font: 400 1.7rem / 1 var(--display);
+  color: #fff;
+  -webkit-text-stroke: 0.1em var(--tray-edge);
+  paint-order: stroke fill;
+  animation: ponder 2.4s ease-in-out infinite;
+}
+
+/* ---------- the second mode: a locked cookie jar ---------- */
+.jar {
+  width: min(250px, 64vw);
+  aspect-ratio: 0.86;
+}
+
+.jarGlow {
+  position: absolute;
+  inset: -12%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(170, 120, 255, 0.55), rgba(255, 216, 74, 0.18) 45%, transparent 68%);
+  animation: jarGlow 2.6s ease-in-out infinite;
+}
+
+@keyframes jarGlow {
+  50% { opacity: 0.55; scale: 0.92; }
+}
+
+.jarGlass {
+  position: absolute;
+  inset: 17% 5% 3%;
+  overflow: hidden;
+  border: 4px solid rgba(255, 255, 255, 0.8);
+  border-radius: 30% 30% 22% 22% / 20% 20% 16% 16%;
+  background:
+    linear-gradient(100deg, rgba(255, 255, 255, 0.42) 6%, rgba(255, 255, 255, 0.05) 22%, rgba(255, 255, 255, 0.02) 70%, rgba(255, 255, 255, 0.28) 88%),
+    rgba(150, 200, 255, 0.16);
+  box-shadow: inset 0 -12px 24px rgba(255, 255, 255, 0.16), 0 18px 30px rgba(10, 5, 40, 0.5);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+/* the rim of the jar's neck */
+.jarGlass::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 9%;
+  background: rgba(255, 255, 255, 0.3);
+  border-bottom: 3px solid rgba(255, 255, 255, 0.6);
+}
+
+.jarInside {
+  position: absolute;
+  inset: 0;
+}
+
+/* dark cookie silhouettes piled in the jar */
+.jarCookie {
+  position: absolute;
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  filter: brightness(0.2) saturate(0) opacity(0.45) blur(0.5px);
+}
+
+.jarCookie:nth-child(1) { left: -4%; bottom: -6%; rotate: -14deg; }
+.jarCookie:nth-child(2) { left: 30%; bottom: -10%; rotate: 8deg; }
+.jarCookie:nth-child(3) { right: -6%; bottom: -4%; rotate: 18deg; }
+.jarCookie:nth-child(4) { left: 16%; bottom: 22%; rotate: -6deg; width: 40%; }
+
+/* question marks drifting up inside the glass */
+.jarQ {
+  position: absolute;
+  bottom: 10%;
+  left: calc(14% + var(--i) * 21%);
+  font: 400 clamp(1.4rem, 4vw, 2rem) / 1 var(--display);
+  color: #ffd84a;
+  -webkit-text-stroke: 0.12em #5e3519;
+  paint-order: stroke fill;
+  opacity: 0;
+  animation: jarQ 3.2s ease-in-out calc(var(--i) * 0.8s) infinite;
+}
+
+@keyframes jarQ {
+  0% { opacity: 0; translate: 0 0; rotate: -10deg; }
+  25% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; translate: 0 -150%; rotate: 12deg; }
+}
+
+.jarLabel {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  translate: -50% -50%;
+  rotate: -6deg;
+  padding: 0.35rem 0.8rem;
+  border: 3px dashed #b0804f;
+  border-radius: 8px;
+  background: #fff6ea;
+  font: 400 clamp(1rem, 2.6vw, 1.3rem) / 1 var(--display);
+  letter-spacing: 0.05em;
+  color: #c0183f;
+  white-space: nowrap;
+  box-shadow: 0 4px 8px rgba(10, 5, 40, 0.3);
+}
+
+.jarLid {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  top: 6%;
+  height: 14%;
+  border: 4px solid #8a5630;
+  border-radius: 16px 16px 8px 8px;
+  background: linear-gradient(#f1dcbf, #dcb994 50%, #b0804f);
+  box-shadow: 0 5px 0 #8a5630, inset 0 3px 0 rgba(255, 255, 255, 0.5);
+  transform-origin: 8% 100%;
+  transition: transform 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+/* the knob on the lid */
+.jarLid::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -48%;
+  width: 26%;
+  height: 52%;
+  translate: -50% 0;
+  border: 4px solid #8a5630;
+  border-radius: 50% 50% 30% 30%;
+  background: linear-gradient(#f1dcbf, #c99b6a);
+}
+
+/* the golden padlock on the lid */
+.jarLock {
+  position: absolute;
+  left: 50%;
+  top: 14%;
+  width: 17%;
+  height: 15%;
+  translate: -50% 0;
+  border: 3px solid #8c5a00;
+  border-radius: 6px 6px 10px 10px;
+  background: linear-gradient(#fff08a, #ffd84a 40%, #e0a020);
+  box-shadow: 0 4px 6px rgba(10, 5, 40, 0.45);
+  animation: lockSwing 3s ease-in-out infinite;
+  transform-origin: 50% -40%;
+}
+
+.jarLock::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 88%;
+  width: 66%;
+  height: 80%;
+  translate: -50% 0;
+  border: 4px solid #8c5a00;
+  border-bottom: 0;
+  border-radius: 999px 999px 0 0;
+}
+
+.jarLock i {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: 18%;
+  height: 40%;
+  translate: -50% 0;
+  border-radius: 999px 999px 3px 3px;
+  background: #5e3519;
+}
+
+@keyframes lockSwing {
+  50% { rotate: 7deg; }
+}
+
+/* pronoun bubbles floating out of the jar (testers) */
+.jarChips {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.jarChip {
+  position: absolute;
+  left: calc(8% + var(--i) * 22%);
+  top: 6%;
+  padding: 0.25rem 0.6rem;
+  border: 3px solid #fff;
+  border-radius: 999px;
+  font: 400 0.95rem / 1 var(--display);
+  color: #fff;
+  box-shadow: 0 3px 0 rgba(10, 5, 40, 0.35);
+  opacity: 0;
+}
+
+.chipHe { background: linear-gradient(#8fd9ff, #3a9bea); }
+.chipShe { background: linear-gradient(#ff9ccb, #ff4f9a); }
+.chipThey { background: linear-gradient(#c8b0ff, #8a5ce8); }
+.chipIt { background: linear-gradient(#a6efc9, #2fae74); }
+
+/* unlocked for testers: no lock, the lid pops open, the pronouns float out */
+.station.tester .jarLock {
+  display: none;
+}
+
+.station.tester .jarLid {
+  transform: translateY(-34%) rotate(-16deg);
+}
+
+.station.tester .jarChip {
+  animation: chipOut 3.4s ease-in-out calc(var(--i) * 0.85s) infinite;
+}
+
+.station.tester .jarGlow {
+  background: radial-gradient(circle, rgba(255, 216, 74, 0.6), rgba(255, 120, 200, 0.2) 45%, transparent 68%);
+}
+
+@keyframes chipOut {
+  0% { opacity: 0; translate: 0 60%; scale: 0.6; }
+  20% { opacity: 1; scale: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; translate: 0 -220%; rotate: calc((var(--i) - 1.5) * 8deg); }
+}
+
+/* "Coming soon" sash across the jar */
+.soonRibbon {
+  position: absolute;
+  top: 18%;
+  right: -10%;
+  z-index: 4;
+  padding: 0.35rem 1.4rem;
+  rotate: 14deg;
+  font: 400 1.05rem / 1 var(--display);
+  letter-spacing: 0.04em;
+  color: #fff;
+  -webkit-text-stroke: 0.14em #7a1030;
+  paint-order: stroke fill;
+  background: linear-gradient(#ff5a78, #e22d55 55%, #b81d42);
+  clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* ---------- podium and name sign ---------- */
+.podium {
+  position: relative;
+  display: block;
+  width: min(330px, 76vw);
+  height: 62px;
+  margin-top: -22px;
+  z-index: 0;   /* its own layer, so the board and the jar always stand in front of it */
+}
+
+/* top of the podium: a polished tan disc with a spotlight pool */
+.podium::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 36px;
+  border: 3px solid var(--tan-edge);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 40%, #fff6ea, #f1dcbf 45%, var(--tan) 80%);
+  z-index: 1;
+}
+
+/* its side: a wooden band */
+.podium::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 18px;
+  bottom: 0;
+  border: 3px solid var(--wood-dark);
+  border-top: 0;
+  border-radius: 0 0 50% 50% / 0 0 18px 18px;
+  background: linear-gradient(90deg, #6b3c1c, var(--wood) 18%, #c99b6a 50%, var(--wood) 82%, #6b3c1c);
+  box-shadow: 0 10px 18px rgba(10, 5, 40, 0.45);
+}
+
+.plaque {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  width: min(340px, 84vw);
+  margin-top: 0.9rem;
+  padding: 0.8rem 1.1rem 1rem;
+  border: 4px solid var(--tan-edge);
+  border-radius: 14px 14px 26px 26px;
+  background: linear-gradient(var(--tan-lite), var(--tan));
+  box-shadow: 0 5px 0 var(--wood), 0 14px 18px rgba(10, 5, 40, 0.35);
+}
+
+/* two brass nails holding the sign */
+.plaque::before,
+.plaque::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff3b0, #c99a2e);
+  box-shadow: 0 1px 0 rgba(94, 53, 25, 0.5);
+}
+
+.plaque::before { left: 10px; }
+.plaque::after { right: 10px; }
+
+.modeName {
+  font: 400 clamp(1.6rem, 3vw, 2.1rem) / 1.05 var(--display);
+  color: #fff;
+  -webkit-text-stroke: 0.18em var(--wood);
+  paint-order: stroke fill;
+  letter-spacing: 0.02em;
+}
+
+.modeText {
+  max-width: 30ch;
+  font-weight: 700;
+  font-size: 0.9rem;
+  line-height: 1.3;
+  color: #6b4426;
+}
+
+.modePlay {
+  margin-top: 0.3rem;
+  padding: 0.55rem 2rem;
+}
+
+.station:hover .modePlay {
+  transform: translateY(-2px);
+}
+
+/* coming soon vs testers */
+.station.soon .modePlay,
+.station.soon .modeTesterText,
+.station.tester .modeSoonText,
+.station.tester .soonRibbon {
+  display: none;
+}
+
+.station.soon .modeSoonText {
+  font: 400 1.1rem var(--display);
+  color: #c0183f;
+}
+
+/* ---------- reactions ---------- */
+/* a tap on the locked jar just says no: the jar rattles */
+.station.nope .stationArt {
+  animation: cardNope 0.45s ease-out;
+}
+
+@keyframes cardNope {
+  20% { transform: rotate(-5deg); }
+  40% { transform: rotate(5deg); }
+  60% { transform: rotate(-3deg); }
+  80% { transform: rotate(2deg); }
+}
+
+/* just unlocked: a golden flash */
+.station.unlocking .stationArt {
+  animation: unlockFlash 1.2s ease-out;
+}
+
+@keyframes unlockFlash {
+  40% { scale: 1.12; filter: drop-shadow(0 0 26px rgba(255, 216, 74, 0.95)); }
+}
+
+.station.chosen {
+  animation: chosen 0.5s ease-in forwards;
+}
+
+@keyframes chosen {
+  30% { transform: scale(1.06) rotate(-2deg); }
+  to { transform: scale(1.12); opacity: 0; }
+}
+
+.station.notChosen {
+  animation: notChosen 0.4s ease-in forwards;
+}
+
+@keyframes notChosen {
+  to { transform: translateY(40px) scale(0.85); opacity: 0; }
+}
+
+/* ---------- phones: the stations stack ---------- */
+@media (max-width: 760px) {
+  .modesHead {
+    margin-top: 3.4rem;
+  }
+
+  .modeStage {
+    grid-template-columns: minmax(0, 400px);
+    gap: 2.4rem;
+  }
+
+  .modes > .modesYt {
+    right: 12px;
+    top: 14px;
+    font-size: 0.8rem;
+  }
+
+  .modes > .modesBg {
+    left: 12px;
+  }
+
+  .soonRibbon {
+    right: -2%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modesRays,
+  .modesSpot,
+  .jarQ,
+  .jarChip,
+  .jarLock {
+    animation: none;
+  }
 }

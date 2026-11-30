@@ -7,8 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261130-2142">
-<link rel="stylesheet" href="pagefx.css?v=20261130-2142">
+<link rel="stylesheet" href="style.css?v=20261130-2202">
+<link rel="stylesheet" href="pagefx.css?v=20261130-2202">
 <script>
   // page effects: decide before the first frame whether this load shows the intro, a quick intro, or
   // the second half of a page transition (see pagefx.js)
@@ -41,28 +41,51 @@
 
 <!-- game mode menu: shown first; modes.js -->
 <section id="modes" class="modes" aria-labelledby="modesTitle" hidden>
-  <div class="modesSheet">
+  <!-- the stage: turning sun rays, two spotlights and a warm floor glow -->
+  <div class="modesSky" aria-hidden="true"><i class="modesRays"></i><i class="modesSpot l"></i><i class="modesSpot r"></i></div>
+
+  <button class="ghost bgBtn modesBg" type="button">Background</button>
+  <a class="yt modesYt" href="https://www.youtube.com/@LuckyDucky_CRK" target="_blank" rel="noopener"
+    title="LuckyDucky on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="6" fill="#ff1f3d"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>@LuckyDucky_CRK</span></a>
+
+  <header class="modesHead">
     <h1 class="modesLogo"><img src="images/logo.png" alt="Cookie Run Guess Who"></h1>
-    <a class="yt" href="https://www.youtube.com/@LuckyDucky_CRK" target="_blank" rel="noopener"
-      title="LuckyDucky on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="6" fill="#ff1f3d"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>@LuckyDucky_CRK</span></a>
-    <h2 id="modesTitle" class="modesTitle">Pick a game mode</h2>
-    <div class="modeCards">
-      <button id="modeWho" class="modeCard" type="button">
-        <span class="modeArt whoArt" aria-hidden="true"></span>
+    <h2 id="modesTitle" class="modesTitle"><span>Pick a game mode</span></h2>
+  </header>
+
+  <div class="modeStage">
+    <!-- Guess Who: a real tabletop board, frames flipping up and down -->
+    <button id="modeWho" class="modeCard station" type="button">
+      <span class="stationArt whoBoard" aria-hidden="true">
+        <span class="gwTray"><span class="gwGrid"></span></span>
+        <span class="gwLedge"><span class="gwMystery">?</span></span>
+      </span>
+      <span class="podium" aria-hidden="true"></span>
+      <span class="plaque">
         <span class="modeName">Guess Who</span>
         <span class="modeText">Pick a secret cookie and find your friend's before they find yours!</span>
         <span class="btn modePlay">Play</span>
-      </button>
-      <button id="modeGender" class="modeCard soon" type="button">
-        <span class="soonRibbon" aria-hidden="true">Coming soon</span>
-        <span class="modeArt genderArt" aria-hidden="true"></span>
+      </span>
+    </button>
+
+    <!-- the second mode: a locked cookie jar full of secrets -->
+    <button id="modeGender" class="modeCard station soon" type="button">
+      <span class="soonRibbon" aria-hidden="true">Coming soon</span>
+      <span class="stationArt jar" aria-hidden="true">
+        <span class="jarGlow"></span>
+        <span class="jarGlass"><span class="jarInside"></span><span class="jarLabel">Top secret</span></span>
+        <span class="jarLid"></span>
+        <span class="jarLock"><i></i></span>
+        <span class="jarChips"></span>
+      </span>
+      <span class="podium" aria-hidden="true"></span>
+      <span class="plaque">
         <span class="modeName">Guess the Gender</span>
         <span class="modeText modeSoonText">New game mode coming soon!</span>
         <span class="modeText modeTesterText">Testers only: tap the right pronouns before you run out of hearts!</span>
         <span class="btn modePlay">Play</span>
-      </button>
-    </div>
-    <button class="ghost bgBtn modesBg" type="button">Background</button>
+      </span>
+    </button>
   </div>
 </section>
 <main class="folder">
@@ -264,13 +287,13 @@
   </div>
 </div>
 
-<script src="pagefx.js?v=20261130-2142"></script>
-<script src="stats-config.js?v=20261130-2142"></script>
-<script src="stats.js?v=20261130-2142"></script>
-<script src="cookies.js?v=20261130-2142"></script>
-<script src="backgrounds.js?v=20261130-2142"></script>
-<script src="modes.js?v=20261130-2142"></script>
-<script src="app.js?v=20261130-2142"></script>
-<script src="fx.js?v=20261130-2142"></script>
+<script src="pagefx.js?v=20261130-2202"></script>
+<script src="stats-config.js?v=20261130-2202"></script>
+<script src="stats.js?v=20261130-2202"></script>
+<script src="cookies.js?v=20261130-2202"></script>
+<script src="backgrounds.js?v=20261130-2202"></script>
+<script src="modes.js?v=20261130-2202"></script>
+<script src="app.js?v=20261130-2202"></script>
+<script src="fx.js?v=20261130-2202"></script>
 </body>
 </html>

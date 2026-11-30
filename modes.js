@@ -15,33 +15,45 @@
   };
   const fx = () => window.FX || {};
 
-  // ---------- the cookies on the two cards ----------
+  // ---------- the two stations ----------
   const regular = (window.COOKIES || []).filter((c) => !c.collab);
   const sample = (n) => regular.slice().sort(() => Math.random() - 0.5).slice(0, n);
-  // Guess Who: two fanned-out rows of cookie cards, like two hands of a deck (back row first)
-  function art(box, cookies, row) {
-    cookies.forEach((c, i) => {
-      const img = new Image();
-      img.src = c.src; img.alt = ""; img.draggable = false;
-      img.className = row;
-      img.style.setProperty("--i", i);
-      img.style.setProperty("--o", i - (cookies.length - 1) / 2);   // how far from the middle of its row
-      box.append(img);
-    });
-  }
-  const hand = sample(11);
-  art(document.querySelector(".whoArt"), hand.slice(0, 6), "back");
-  art(document.querySelector(".whoArt"), hand.slice(6), "front");
-  // Guess the Gender: three face-down mystery cards
-  [0, 1, 2].forEach((i) => {
-    const m = document.createElement("span");
-    m.className = "mystery"; m.textContent = "?"; m.style.setProperty("--i", i);
-    document.querySelector(".genderArt").append(m);
+  const el = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Guess Who: a tabletop board, 3 rows of 5 flip-up frames; a few are already flipped down
+  const frames = sample(15).map((c, i) => {
+    const frame = el("span", "gwFrame"), flap = el("span", "gwFlap"), img = new Image();
+    img.src = c.src; img.alt = ""; img.draggable = false; img.className = "gwFace";
+    flap.append(img, el("span", "gwBack"));
+    frame.append(flap);
+    frame.style.setProperty("--i", i);
+    document.querySelector(".gwGrid").append(frame);
+    return frame;
   });
-  ["He", "She", "They"].forEach((t, i) => {
-    const s = document.createElement("span");
-    s.className = "pronounChip chip" + t; s.textContent = t; s.style.setProperty("--i", i);
-    document.querySelector(".genderArt").append(s);
+  for (let k = 0; k < 3; k++) frames[Math.floor(Math.random() * frames.length)].classList.add("down");
+  // like someone is playing: now and then a frame flips down, or back up
+  const flip = () => {
+    const f = frames[Math.floor(Math.random() * frames.length)];
+    const down = frames.filter((x) => x.classList.contains("down")).length;
+    if (f.classList.contains("down") || down < 5) f.classList.toggle("down");
+  };
+  if (!calm) setInterval(() => { if (!$("modes").hidden && document.visibilityState === "visible") flip(); }, 1100);
+  // hovering the board: a quick round of flips
+  $("modeWho").addEventListener("pointerenter", () => { if (!calm) [0, 120, 240].forEach((t) => setTimeout(flip, t)); });
+
+  // the second mode: a sealed cookie jar with cookie silhouettes and question marks inside
+  const inside = document.querySelector(".jarInside");
+  sample(4).forEach((c, i) => {
+    const img = new Image();
+    img.src = c.src; img.alt = ""; img.draggable = false; img.className = "jarCookie";
+    img.style.setProperty("--i", i);
+    inside.append(img);
+  });
+  [0, 1, 2, 3].forEach((i) => { const q = el("span", "jarQ"); q.textContent = "?"; q.style.setProperty("--i", i); inside.append(q); });
+  ["He", "She", "They", "It"].forEach((t, i) => {
+    const chip = el("span", "jarChip chip" + t); chip.textContent = t; chip.style.setProperty("--i", i);
+    document.querySelector(".jarChips").append(chip);
   });
 
   // ---------- showing screens ----------
