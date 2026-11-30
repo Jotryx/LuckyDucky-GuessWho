@@ -188,6 +188,7 @@ const privateFile = (f) => readFileSync(join(HERE, "private", f), "utf8");
 const TESTER_FILES = {
   "gender.js": { type: "text/javascript; charset=utf-8", body: () => privateFile("gender.js") },
   "gender.css": { type: "text/css; charset=utf-8", body: () => privateFile("gender.css") },
+  "gender-stats.js": { type: "text/javascript; charset=utf-8", body: () => privateFile("gender-stats.js") },
   "genders.json": { type: "application/json", body: () => JSON.stringify(parseGenders(privateFile("genders.txt"))) },
 };
 // the pass is tied to the current password, so changing the password ends every pass

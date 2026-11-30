@@ -33,8 +33,8 @@ if the zip has one. After that, `data/stats.json` is used and the seed is ignore
 
 Testers' answers are sent to `POST /tester/event` (with their tester pass) and counted in
 `data/stats.json` under `gtg`: totals per cookie and a few records, nothing about who answered.
-The game's **📊 Stats** button shows them (`GET /tester/stats`, tester pass needed). The logic is in
-`gtg-stats.js`. They never show on the public stats page.
+Testers see them on the stats page (`GET /tester/stats` and the private `gender-stats.js`, tester pass needed). The logic is in
+`gtg-stats.js`. Other visitors never see that section.
 
 ## Updating Guess the Gender
 

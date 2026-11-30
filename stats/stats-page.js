@@ -139,10 +139,30 @@
     $("statsMsg").textContent = "Stats aren't switched on yet. Fill in stats-config.js after setting up the Worker (see worker/README.md).";
     return;
   }
+  // testers (with a tester pass from the game) also get the testers-only section, loaded privately
+  let testerLoaded = false;
+  async function testerStats() {
+    let token = null;
+    try { token = localStorage.getItem("crk-tester-pass"); } catch {}
+    if (!token || testerLoaded) return;
+    testerLoaded = true;
+    try {
+      const r = await fetch(url + "/tester/gender-stats.js", { headers: { Authorization: "Bearer " + token } });
+      if (!r.ok) return;
+      const s = document.createElement("script");
+      s.textContent = await r.text();
+      document.head.append(s);
+      const box = document.createElement("div");
+      box.hidden = true;
+      $("lists").after(box);
+      window.GenderStats?.mount(box, { url, token, cookiePic });
+    } catch {}
+  }
+
   let shown = false;
   const load = () => fetch(url + "/stats")
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then((s) => { render(s); shown = true; })
+    .then((s) => { render(s); shown = true; testerStats(); })
     .catch(() => { if (!shown) $("statsMsg").textContent = "Couldn't reach the stats right now. Try again in a bit!"; });
   load();
   // live: refresh every 15 seconds while the page is open and visible

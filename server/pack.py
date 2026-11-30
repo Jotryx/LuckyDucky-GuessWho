@@ -44,6 +44,6 @@ with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
         z.write(HERE / f, f)
     if "--seed" in sys.argv:   # only when asked: a seed in a normal update is never needed
         z.write(HERE / "seed.json", "seed.json")
-    for f in ("gender.js", "gender.css", "genders.txt"):
+    for f in ("gender.js", "gender.css", "gender-stats.js", "genders.txt"):
         z.write(PRIVATE / f, f"private/{f}")
 print(f"wrote {zip_path} ({', '.join(z.namelist())})")
