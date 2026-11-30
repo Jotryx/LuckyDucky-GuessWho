@@ -123,7 +123,7 @@ const ipOf = (req) => String(req.headers["x-forwarded-for"] || "").split(",")[0]
 
 // ---------- in-memory rate limits (per minute, nothing is stored) ----------
 
-const limits = { hello: 20, event: 120, player: 20, unlock: 5 };
+const limits = { hello: 20, event: 120, player: 20, unlock: 5, unlockAll: 30 };
 let windowStart = Date.now(), counts = new Map();
 function allowed(kind, key) {
   if (Date.now() - windowStart > 60e3) { windowStart = Date.now(); counts = new Map(); }
@@ -306,7 +306,8 @@ function handleStats(res) {
 
 async function handleUnlock(req, res) {
   if (!fromGame(req) || !looksLikeBrowser(req)) return json(res, { ok: false, error: "origin" });
-  if (!allowed("unlock", ipOf(req))) return json(res, { ok: false, error: "slow down" });
+  // 5 tries per address and 30 for everyone together, per minute: guessing the password isn't practical
+  if (!allowed("unlock", ipOf(req)) || !allowed("unlockAll", "all")) return json(res, { ok: false, error: "slow down" });
   if (!GENDER_PASSWORD) return json(res, { ok: false, error: "not set up" });
   let password = "";
   try { password = String(JSON.parse(await readBody(req))?.password ?? "").slice(0, 200); } catch {}
